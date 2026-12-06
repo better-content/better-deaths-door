@@ -7,7 +7,7 @@ public record BodyTuning(double globalDeathPerMaim, double headDeathPerMaim,
                          double legLimit, double legHalfSaturation, double armIncrement,
                          double treatmentBaseSeconds, double treatmentArmSeconds,
                          int healingLockTicks, int traumaLifetimeTicks) {
-    public static final BodyTuning DEFAULT = new BodyTuning(.05, .10, .5, .1,
+    public static final BodyTuning DEFAULT = new BodyTuning(.10, .20, .5, .1,
         .5, 3, .5, 3, .1, 2, 8.0 / 3.0, 40, 1200);
     public BodyTuning {
         double[] values = {globalDeathPerMaim, headDeathPerMaim, restingFunctionalMultiplier,

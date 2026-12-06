@@ -5,11 +5,14 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class BodyRulesTest {
     @Test void probabilityUsesAllMaimsAndAdditionalHeadPressure() {
-        assertEquals(0, BodyRules.deathProbability(0, 0));
-        assertEquals(.05, BodyRules.deathProbability(1, 0), 1e-12);
-        assertEquals(.15, BodyRules.deathProbability(1, 1), 1e-12);
-        assertEquals(1, BodyRules.deathProbability(7, 7));
-        for (int n = 0; n < 19; n++) assertTrue(BodyRules.deathProbability(n + 1, 0) > BodyRules.deathProbability(n, 0));
+        assertEquals(.10, BodyRules.deathProbability(0, 0));
+        assertEquals(.20, BodyRules.deathProbability(1, 0), 1e-12);
+        assertEquals(.40, BodyRules.deathProbability(1, 1), 1e-12);
+        assertEquals(.50, BodyRules.deathProbability(2, 1), 1e-12);
+        assertEquals(1, BodyRules.deathProbability(4, 4));
+        assertEquals(1, BodyRules.deathProbability(9, 0));
+        assertEquals(1, BodyRules.deathProbability(10, 0));
+        for (int n = 0; n < 9; n++) assertTrue(BodyRules.deathProbability(n + 1, 0) > BodyRules.deathProbability(n, 0));
     }
     @Test void traumaScalesFunctionButIsNotAnInputToDeathOdds() {
         assertEquals(.5, BodyRules.functionalMultiplier(0));

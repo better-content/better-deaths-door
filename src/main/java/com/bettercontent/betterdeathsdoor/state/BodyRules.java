@@ -5,7 +5,11 @@ public final class BodyRules {
     private BodyRules() {}
     public static double deathProbability(int maims, int headMaims) { return deathProbability(maims, headMaims, BodyTuning.DEFAULT); }
     public static double deathProbability(int maims, int headMaims, BodyTuning t) {
-        return Math.min(1, Math.max(0, maims) * t.globalDeathPerMaim() + Math.max(0, headMaims) * t.headDeathPerMaim());
+        return deathProbability(maims, headMaims, t, true);
+    }
+    static double deathProbability(int maims, int headMaims, BodyTuning t, boolean atDoor) {
+        double base = atDoor ? .10 : 0;
+        return Math.min(1, base + Math.max(0, maims) * t.globalDeathPerMaim() + Math.max(0, headMaims) * t.headDeathPerMaim());
     }
     public static double functionalMultiplier(int trauma) { return functionalMultiplier(trauma, BodyTuning.DEFAULT); }
     public static double functionalMultiplier(int trauma, BodyTuning t) {

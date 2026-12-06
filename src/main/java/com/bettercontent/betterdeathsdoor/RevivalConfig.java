@@ -14,8 +14,8 @@ public final class RevivalConfig {
     static {
         var b = new ForgeConfigSpec.Builder();
         b.push("deathsDoor");
-        GLOBAL_DEATH = b.defineInRange("deathPerMaim", .05, .000001, 1);
-        HEAD_DEATH = b.defineInRange("additionalDeathPerHeadMaim", .1, .000001, 1);
+        GLOBAL_DEATH = b.defineInRange("deathPerMaim", BodyTuning.DEFAULT.globalDeathPerMaim(), .000001, 1);
+        HEAD_DEATH = b.defineInRange("additionalDeathPerHeadMaim", BodyTuning.DEFAULT.headDeathPerMaim(), .000001, 1);
         HEALING_LOCK = b.comment("All HP healing is rejected for this many ticks after each zero crossing.").defineInRange("healingLockTicks", 40, 0, 1200);
         TRAUMA_LIFETIME = b.defineInRange("traumaLifetimeTicks", 1200, 1, 72000);
         RESTING_EFFECT = b.defineInRange("restingFunctionalMultiplier", .5, 0, 1);

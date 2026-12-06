@@ -392,17 +392,20 @@ public final class RevivalGameTests {
                 RevivalManager.setHealthInternal(f.player, RevivalManager.SENTINEL);
                 net.minecraft.world.effect.MobEffects.POISON.applyEffectTick(f.player, 0);
                 require(body.activeMaims().isEmpty() && body.traumaCount(RevivalManager.now(f.player)) == 0, "Vanilla poison should stop below one HP and produce no accepted hit");
+                // Exercise the survived-hit path despite the base death roll at zero injuries.
+                f.player.getRandom().setSeed(12345L);
                 net.minecraft.world.effect.MobEffects.WITHER.applyEffectTick(f.player, 0);
-                require(body.activeMaims().size() == 1 && body.traumaCount(RevivalManager.now(f.player)) == 1, "Actual wither tick did not guarantee one injury and one trauma");
+                require(body.activeMaims().size() == 1 && body.traumaCount(RevivalManager.now(f.player)) == 1, "Survived wither tick did not add one injury and one trauma");
                 net.minecraft.world.effect.MobEffects.WITHER.applyEffectTick(f.player, 0);
                 require(body.activeMaims().size() == 1 && body.traumaCount(RevivalManager.now(f.player)) == 1, "Immediate repeated wither tick bypassed vanilla hurt immunity");
                 Maim maim = body.activeMaims().get(0);
                 body.cureOldest(maim.region(), maim.type(), maim.type().defaultTreatment(), RevivalManager.now(f.player));
                 helper.runAtTickTime(helper.getTick() + 20, () -> f.finish(() -> {
+                    f.player.getRandom().setSeed(12345L);
                     require(f.player.hurt(f.player.damageSources().onFire(), 1), "Fire remained blocked after vanilla hurt immunity expired");
                     require(body.activeMaims().size() == 1 && body.activeMaims().get(0).type() == MaimType.BURNT, "Accepted burning damage did not create exactly one Burnt injury");
                     require(body.traumaCount(RevivalManager.now(f.player)) == 2, "Accepted fire tick did not add precisely one trauma");
-                    require(body.atDoor() && f.player.isAlive(), "Zero active maims failed to guarantee survival of the fire tick");
+                    require(body.atDoor() && f.player.isAlive(), "Seeded fire tick unexpectedly caused final death");
                 }));
             } catch (Throwable failure) { f.fail(failure); }
         });

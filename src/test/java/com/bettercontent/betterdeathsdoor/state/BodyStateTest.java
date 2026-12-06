@@ -16,13 +16,19 @@ class BodyStateTest {
         assertEquals(BodyState.HitResult.FINAL_DEATH, state.resolveHit(true, Region.TORSO, MaimType.OPENED, 11, () -> .99, T));
         assertEquals(8, state.activeMaims().size());
     }
-    @Test void zeroMaimDoorHitCannotKillAndEachSurvivedHitAddsExactlyOne() {
-        BodyState state = new BodyState(); state.enterDoor(0);
-        assertEquals(BodyState.HitResult.MAIMED, state.resolveHit(true, Region.HEAD, MaimType.CRACKED, 1, () -> fail("Zero odds need no roll"), T));
-        // Pre-hit probability is .15; post-hit would be .30. A .20 roll must survive.
-        assertEquals(BodyState.HitResult.MAIMED, state.resolveHit(true, Region.HEAD, MaimType.CRACKED, 1, () -> .20, T));
+    @Test void baseRiskAppliesAtDoorEvenWithoutInjuries() {
+        UUID id = UUID.randomUUID();
+        BodyState state = new BodyState();
+        assertEquals(0, BodySnapshot.of(id, 20, 20, state, 0, T).deathProbability());
+        state.enterDoor(0);
+        assertEquals(.10, BodySnapshot.of(id, .01f, 20, state, 1, T).deathProbability());
+        assertEquals(BodyState.HitResult.FINAL_DEATH, state.copy().resolveHit(true, Region.HEAD, MaimType.CRACKED, 1, () -> .09, T));
+        assertEquals(BodyState.HitResult.MAIMED, state.resolveHit(true, Region.HEAD, MaimType.CRACKED, 1, () -> .10, T));
+        assertEquals(1, state.activeMaims().size());
+        // Pre-hit risk is .40; post-hit would be .70. A .50 roll must survive only the first check.
+        assertEquals(BodyState.HitResult.MAIMED, state.resolveHit(true, Region.HEAD, MaimType.CRACKED, 1, () -> .50, T));
         assertEquals(2, state.activeMaims().size());
-        assertEquals(BodyState.HitResult.FINAL_DEATH, state.resolveHit(true, Region.TORSO, MaimType.OPENED, 1, () -> .20, T));
+        assertEquals(BodyState.HitResult.FINAL_DEATH, state.resolveHit(true, Region.TORSO, MaimType.OPENED, 1, () -> .50, T));
         assertEquals(2, state.activeMaims().size());
     }
     @Test void healingBoundaryIsFortyTicksAndHitsDoNotRestartIt() {
@@ -69,7 +75,7 @@ class BodyStateTest {
         BodyState state = new BodyState(); state.enterDoor(10); state.addMaim(Region.HEAD, MaimType.BURNT, 10);
         BodyTuning tuning = new BodyTuning(.2, .3, .5, .1, .5, 3, .5, 3, .1, 2, 8.0/3, 40, 1200);
         BodySnapshot snapshot = BodySnapshot.of(UUID.randomUUID(), .01f, 20, state, 11, tuning);
-        assertEquals(0, snapshot.health()); assertEquals(.5, snapshot.deathProbability()); assertEquals(39, snapshot.healingLockTicks());
+        assertEquals(0, snapshot.health()); assertEquals(.6, snapshot.deathProbability(), 1e-12); assertEquals(39, snapshot.healingLockTicks());
         state.clear(); assertEquals(1, snapshot.activeMaims().size());
     }
 }
