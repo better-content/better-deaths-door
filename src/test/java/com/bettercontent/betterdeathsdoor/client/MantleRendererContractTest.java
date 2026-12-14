@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class MantleRendererContractTest {
     private ClassNode nativeRenderer() throws Exception {
         Path artifact = Path.of(System.getProperty("injury.mantle.native"));
-        assertEquals("8a3f948f8c505ee92dae915ec0a1593594eb2667",
+        assertEquals("602bcad5fcb9f7a49c57f897cf4abe28bc8261d7",
                 HexFormat.of().formatHex(MessageDigest.getInstance("SHA-1").digest(Files.readAllBytes(artifact))));
         ClassNode type = new ClassNode();
         try (JarFile jar = new JarFile(artifact.toFile())) {

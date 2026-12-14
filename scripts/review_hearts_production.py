@@ -154,9 +154,9 @@ def main():
     original = identity()
     for p in inputs: shutil.copyfile(p, game / 'mods' / p.name)
     if args.profile != 'absent':
-        pin = Path('/home/dev/.gradle/caches/modules-2/files-2.1/curse.maven/mantle-74924/7563777/8a3f948f8c505ee92dae915ec0a1593594eb2667/mantle-74924-7563777.jar')
-        if hashlib.sha1(pin.read_bytes()).hexdigest() != '8a3f948f8c505ee92dae915ec0a1593594eb2667': raise RuntimeError('Mantle fixture checksum mismatch')
-        shutil.copyfile(pin, game / 'mods/mantle-1.11.104.jar')
+        pin = Path('/home/dev/.gradle/caches/modules-2/files-2.1/curse.maven/mantle-74924/9446748/602bcad5fcb9f7a49c57f897cf4abe28bc8261d7/mantle-74924-9446748.jar')
+        if hashlib.sha1(pin.read_bytes()).hexdigest() != '602bcad5fcb9f7a49c57f897cf4abe28bc8261d7': raise RuntimeError('Mantle fixture checksum mismatch')
+        shutil.copyfile(pin, game / 'mods/mantle-1.11.128.jar')
         (game / 'config').mkdir(); (game / 'config/mantle-client.toml').write_text('heartRenderer = "WITH_MAX"\n')
     with open('/home/dev/.worklane/forge-cache.lock', 'a+') as lock:
         deadline = time.monotonic() + 1200

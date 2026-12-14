@@ -26,7 +26,7 @@ java {
 // Exact pack Mantle input, kept raw for the bytecode/SHA-1 contract.
 val mantleNative by configurations.creating { isTransitive = false }
 val epicNative by configurations.creating { isTransitive = false }
-val mantleCoordinate = "curse.maven:mantle-74924:7563777"
+val mantleCoordinate = "curse.maven:mantle-74924:9446748"
 val heartProfile = providers.gradleProperty("injuryHeartProfile").orNull
 require(heartProfile == null || heartProfile in setOf("WITH_MAX", "NO_MAX", "DISABLE", "absent")) {
     "injuryHeartProfile must be WITH_MAX, NO_MAX, DISABLE or absent"
