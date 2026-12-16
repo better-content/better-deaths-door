@@ -131,12 +131,24 @@ public final class DeathRecapOverlay {
         }
     }
     @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public static void blockRespawnClickWhilePending(ScreenEvent.MouseButtonPressed.Pre event) {
+    public static void routeScoutClick(ScreenEvent.MouseButtonPressed.Pre event) {
         if (!(event.getScreen() instanceof DeathScreen screen) || nativeRespawn == null
-                || event.getButton() != 0 || !scoutState(screen).pending()) return;
-        if (event.getMouseX() >= nativeRespawn.getX() && event.getMouseX() < nativeRespawn.getX() + nativeRespawn.getWidth()
-                && event.getMouseY() >= nativeRespawn.getY() && event.getMouseY() < nativeRespawn.getY() + nativeRespawn.getHeight())
+                || event.getButton() != 0) return;
+        var state = scoutState(screen);
+        double x = event.getMouseX(), y = event.getMouseY();
+        if (state.pending()) {
+            if (x >= nativeRespawn.getX() && x < nativeRespawn.getX() + nativeRespawn.getWidth()
+                    && y >= nativeRespawn.getY() && y < nativeRespawn.getY() + nativeRespawn.getHeight())
+                event.setCanceled(true);
+            return;
+        }
+        // We draw Scout above the other screen children. Give its actual widget the same
+        // priority for clicks, without letting the screen dispatch the press a second time.
+        if (SESSION.owns(screen) && state.available() && nativeRespawn.active && scoutButton != null
+                && scoutButton.mouseClicked(x, y, event.getButton())) {
+            screen.setFocused(scoutButton);
             event.setCanceled(true);
+        }
     }
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void blockRespawnKeyWhilePending(ScreenEvent.KeyPressed.Pre event) {
@@ -220,9 +232,12 @@ public final class DeathRecapOverlay {
                     g.fill(l.x() + l.width() - 2, y, l.x() + l.width(), y + height, GOLD);
                 }
             }
-            var scoutError = scoutState(screen).error();
-            if (scoutError != null) text(g, scoutError.getString(), l.x() + 8, l.contentBottom() + 2,
+            var scout = scoutState(screen);
+            if (scout.pending()) text(g, "Waiting for Scout…", l.x() + 8, l.contentBottom() + 2, l.width() - 16, INK);
+            else if (scout.error() != null) text(g, scout.error().getString(), l.x() + 8, l.contentBottom() + 2,
                     l.width() - 16, 0xFFED9E91);
+            else if (scout.available() && !nativeRespawn.active)
+                text(g, "Scout unlocks with Respawn.", l.x() + 8, l.contentBottom() + 2, l.width() - 16, INK);
             drawButtons(screen, event);
             if (cause != null && causeText.size() > causeLines && event.getMouseX() >= l.x()
                     && event.getMouseX() < l.x() + l.width() && event.getMouseY() >= 43
